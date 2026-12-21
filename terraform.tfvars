@@ -1,0 +1,16 @@
+resource_group_name     = "rg-vm-ssh-demo"
+location                = "Central India"
+vnet_name               = "vnet-demo"
+vnet_address_space      = ["10.0.0.0/16"]
+subnet_name             = "subnet-vm"
+subnet_address_prefixes = ["10.0.1.0/24"]
+public_ip_name          = "pip-vm-ssh"
+nsg_name                = "nsg-vm-ssh"
+allowed_ssh_cidr        = "*" # Production me apna IP daalein e.g. "160.30.15.95/32"
+nic_name                = "nic-vm-ssh"
+vm_name                 = "vm-ubuntu-ssh"
+vm_size                 = "Standard_D2_v4"
+availability_zone       = "3"
+admin_username          = "azureadmin"
+use_generated_ssh_key   = true
+ssh_public_key_path     = "~/.ssh/id_rsa.pub"
