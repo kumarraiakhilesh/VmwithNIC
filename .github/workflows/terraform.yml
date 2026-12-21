@@ -72,6 +72,9 @@ jobs:
       - name: Plan
         run: terraform plan -input=false -out=tfplan
 
+      - name: Validate
+        run: terraform validate
+
       - name: Upload plan
         uses: actions/upload-artifact@v4
         with:
