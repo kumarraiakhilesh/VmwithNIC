@@ -15,6 +15,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: terraform-production
+  cancel-in-progress: false
+
 jobs:
   terraform:
     name: Terraform ${{ inputs.action }}
@@ -35,6 +39,29 @@ jobs:
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_wrapper: false
+
+      - name: Check Azure credentials
+        shell: bash
+        run: |
+          missing=""
+          for secret in ARM_CLIENT_ID ARM_CLIENT_SECRET ARM_SUBSCRIPTION_ID ARM_TENANT_ID; do
+            if [[ -z "${!secret}" ]]; then
+              missing="${missing}${missing:+, }${secret}"
+            fi
+          done
+          if [[ -n "$missing" ]]; then
+            echo "::error::Missing GitHub secrets: $missing"
+            exit 1
+          fi
+
+      - name: Log in to Azure
+        shell: bash
+        run: |
+          az login --service-principal \
+            --username "$ARM_CLIENT_ID" \
+            --password "$ARM_CLIENT_SECRET" \
+            --tenant "$ARM_TENANT_ID"
+          az account set --subscription "$ARM_SUBSCRIPTION_ID"
 
       - name: Check formatting
         run: terraform fmt -check -recursive
